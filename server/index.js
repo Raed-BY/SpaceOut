@@ -14,34 +14,33 @@ dotenv.config();
 const app = express();
 const PORT = process.env.PORT || 3001;
 
-// Replace this with your actual frontend ngrok URL
+// Allow all CORS requests from your frontend
 const allowedOrigins = [
+  'http://localhost:8080',
   'http://localhost:8085',
-  'https://unperceivable-georgiana-chaotically.ngrok-free.dev'  // example ngrok frontend URL
+  // Add other origins if needed
 ];
 
-// Middleware: CORS with whitelist check
-app.use(
-  cors({
-    origin: function (origin, callback) {
-      // allow requests with no origin (like curl, postman)
-      if (!origin) return callback(null, true);
+// Use this simple cors middleware with whitelist
+app.use(cors({
+  origin: function(origin, callback) {
+    // allow requests with no origin (like curl, postman)
+    if (!origin) return callback(null, true);
 
-      if (allowedOrigins.indexOf(origin) === -1) {
-        const msg = `The CORS policy for this site does not allow access from the specified Origin: ${origin}`;
-        return callback(new Error(msg), false);
-      }
-      return callback(null, true);
-    },
-    credentials: true,
-    allowedHeaders: ['Content-Type', 'Authorization'],
-    exposedHeaders: ['Content-Type', 'Authorization'],
-  })
-);
+    if (allowedOrigins.includes(origin)) {
+      callback(null, true);
+    } else {
+      callback(new Error(`CORS not allowed from origin: ${origin}`));
+    }
+  },
+  credentials: true,
+  allowedHeaders: ['Content-Type', 'Authorization'],
+  exposedHeaders: ['Content-Type', 'Authorization'],
+}));
 
 app.use(express.json());
 
-// Simple request logger for debugging API requests
+// Debug logger for API requests
 app.use((req, res, next) => {
   if (req.path.startsWith('/api/')) {
     console.log(`--> ${req.method} ${req.path}`);
@@ -49,7 +48,7 @@ app.use((req, res, next) => {
   next();
 });
 
-// Routes
+// Define your routes
 app.use('/api/auth', authRoutes);
 app.use('/api/products', productRoutes);
 app.use('/api/categories', categoryRoutes);

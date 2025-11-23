@@ -20,7 +20,8 @@ const storage = multer.diskStorage({
   }
 });
 
-const upload = multer({ storage, limits: { fileSize: 10 * 1024 * 1024 } });
+// Increase file size limit to 50MB to prevent 413 errors
+const upload = multer({ storage, limits: { fileSize: 50 * 1024 * 1024 } });
 
 // Get all active products (public)
 router.get('/', async (req, res) => {
